@@ -1,0 +1,1732 @@
+ADMIN DASHBOARD FILE AUDIT
+
+
+================ resources\views\layouts\app.blade.php ================
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}">
+
+<head>
+    <script type="text/javascript" src="https://js.stripe.com/v3/"></script>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $settings->site_name }} | {{ $title }}</title>
+    <link rel="icon" href="{{ asset('storage/app/public/' . $settings->favicon) }}" type="image/png" />
+
+    @section('styles')
+        <script src="unpkg.com/metaapi.cloud-sdk/index.js"></script>
+        <!-- Fonts and icons -->
+        <script src="{{ asset('dash/js/plugin/webfont/webfont.min.js') }}"></script>
+        <!-- Sweet Alert -->
+        <script src="{{ asset('dash/js/plugin/sweetalert/sweetalert.min.js') }} "></script>
+        <!-- CSS Files -->
+        <link rel="stylesheet" href="{{ asset('dash/css/bootstrap.min.css') }}">
+        <link rel="stylesheet" href="{{ asset('dash/css/fonts.min.css') }}">
+        <!-- Font Awesome Icons -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+      @php
+    $theme = empty($settings->website_theme) || $settings->website_theme == 'blue.css'
+        ? 'atlantis.min.css'
+        : $settings->website_theme;
+@endphp
+        <link rel="stylesheet" href="{{ asset('dash/css/' . $theme) }}">
+        <link rel="stylesheet" href="{{ asset('dash/css/customs.css') }}">
+        <link rel="stylesheet" href="{{ asset('dash/css/style.css') }}">
+        {{-- <link rel="stylesheet" href="{{ asset('dash/css/atlantis.min.css') }}"> --}}
+        <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.6.2/css/buttons.dataTables.min.css">
+        <link rel="stylesheet" type="text/css"
+            href="https://cdn.datatables.net/v/bs4/dt-1.10.21/af-2.3.5/b-1.6.3/b-flash-1.6.3/b-html5-1.6.3/b-print-1.6.3/r-2.2.5/datatables.min.css" />
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
+
+        <!-- Bootstrap Notify -->
+        <script src="{{ asset('dash/js/plugin/bootstrap-notify/bootstrap-notify.min.js') }} "></script>
+        <script src="{{ asset('dash/js/plugin/sweetalert/sweetalert.min.js') }} "></script>
+        <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.8.1/dist/alpine.min.js" defer></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@3.2.1/dist/chart.min.js"></script>
+        {{-- <script src="{{ asset('js/app.js') }}"></script> --}}
+        <!--PayPal-->
+        <script>
+            // Add your client ID and secret
+            var PAYPAL_CLIENT = '{{ $settings->pp_ci }}';
+            var PAYPAL_SECRET = '{{ $settings->pp_cs }}';
+
+            // Point your server to the PayPal API
+            var PAYPAL_ORDER_API = 'https://api.paypal.com/v2/checkout/orders/';
+        </script>
+        <script src="https://www.paypal.com/sdk/js?client-id={{ $settings->pp_ci }}"></script>
+    @show
+    @livewireStyles
+</head>
+
+<body data-background-color="light">
+  
+    <div id="app">
+        <div>
+            <div class="wrapper">
+                @yield('content')
+                
+                
+            
+            </div>
+        </div>
+    </div>
+    @livewireScripts
+    @section('scripts')
+        <!--   Core JS Files   -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        {{-- <script src="{{ asset('dash/js/core/jquery.3.2.1.min.js')}} "></script> --}}
+        <script src="{{ asset('dash/js/core/popper.min.js') }}"></script>
+        <script src="{{ asset('dash/js/core/bootstrap.min.js') }} "></script>
+        <!-- jQuery UI -->
+        <script src="{{ asset('dash/js/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js') }}"></script>
+        <script src="{{ asset('dash/js/plugin/jquery-ui-touch-punch/jquery.ui.touch-punch.min.js') }}"></script>
+        <!-- jQuery Scrollbar -->
+        <script src="{{ asset('dash/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js') }} "></script>
+        <!-- jQuery Sparkline -->
+        <script src="{{ asset('dash/js/plugin/jquery.sparkline/jquery.sparkline.min.js') }} "></script>
+        <!-- Sweet Alert -->
+        <script src="{{ asset('dash/js/plugin/sweetalert/sweetalert.min.js') }} "></script>
+        <!-- Bootstrap Notify -->
+        <script src="{{ asset('dash/js/plugin/bootstrap-notify/bootstrap-notify.min.js') }} "></script>
+
+        <script type="text/javascript"
+            src="https://cdn.datatables.net/v/bs4/dt-1.10.21/af-2.3.5/b-1.6.3/b-flash-1.6.3/b-html5-1.6.3/b-print-1.6.3/r-2.2.5/datatables.min.js">
+        </script>
+
+        <script src="{{ asset('dash/js/atlantis.min.js') }}"></script>
+        <script src="{{ asset('dash/js/atlantis.js') }}"></script>
+
+        <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit">
+        </script>
+
+        <script type="text/javascript">
+            function googleTranslateElementInit() {
+                new google.translate.TranslateElement({
+                    pageLanguage: 'en'
+                }, 'google_translate_element');
+            }
+        </script>
+        <script src="{{ asset('dash/js/customs.js') }}"></script>
+    @show
+
+</body>
+
+</html>
+
+
+
+================ resources\views\admin\dashboard.blade.php ================
+<?php
+if (Auth('admin')->User()->dashboard_style == 'light') {
+    $bg = 'light';
+    $text = 'dark';
+    $gradient = 'primary';
+} else {
+    $bg = 'dark';
+    $text = 'light';
+    $gradient = 'dark';
+}
+?>
+@extends('layouts.app')
+@section('content')
+    @include('admin.topmenu')
+    @include('admin.sidebar')
+    <div class="main-panel">
+        <div class="content">
+            <!-- Modern Header Section -->
+            <div class="panel-header bg-{{ $gradient }}-gradient">
+                <div class="py-5 page-inner">
+                    <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row">
+                        <div>
+                            <h2 class="pb-2 text-white fw-bold">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </h2>
+                            <h5 class="mb-2 text-white op-7">
+                                <i class="fas fa-user-shield me-2"></i>Welcome back, {{ Auth('admin')->User()->firstName }} {{ Auth('admin')->User()->lastName }}!
+                            </h5>
+                            <p class="text-white op-5 mb-0">
+                                <i class="far fa-clock me-1"></i>{{ date('l, F j, Y') }} • <span id="current-time"></span>
+                            </p>
+                        </div>
+                        @if (Auth('admin')->User()->type == 'Super Admin' || Auth('admin')->User()->type == 'Admin')
+                            <div class="py-2 ml-md-auto py-md-0">
+                                <div class="btn-group" role="group">
+                                    <a href="{{ route('mdeposits') }}" class="btn btn-success btn-lg shadow-sm">
+                                        <i class="fas fa-arrow-down me-2"></i>Deposits
+                                    </a>
+                                    <a href="{{ route('mwithdrawals') }}" class="btn btn-danger btn-lg shadow-sm">
+                                        <i class="fas fa-arrow-up me-2"></i>Withdrawals
+                                    </a>
+                                    <a href="{{ route('manageusers') }}" class="btn btn-info btn-lg shadow-sm">
+                                        <i class="fas fa-users me-2"></i>Users
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <x-danger-alert />
+            <x-success-alert />
+
+            <div class="page-inner mt--5">
+                <!-- Enhanced Statistics Cards -->
+                <div class="row g-4 mb-4">
+                    <!-- Total Deposit Card -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-success text-white">
+                                            <i class="fas fa-wallet"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Total Deposits</p>
+                                        <h4 class="fw-bold mb-0 text-dark">
+                                            @foreach ($total_deposited as $deposited)
+                                                @if (!empty($deposited->count))
+                                                    {{ $settings->currency }}{{ number_format($deposited->count) }}
+                                                @else
+                                                    {{ $settings->currency }}0.00
+                                                @endif
+                                            @endforeach
+                                        </h4>
+                                        <small class="text-success">
+                                            <i class="fas fa-arrow-up me-1"></i>All time
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Deposits Card -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-warning text-white">
+                                            <i class="fas fa-hourglass-half"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Pending Deposits</p>
+                                        <h4 class="fw-bold mb-0 text-dark">
+                                            @foreach ($pending_deposited as $deposited)
+                                                @if (!empty($deposited->count))
+                                                    {{ $settings->currency }}{{ number_format($deposited->count) }}
+                                                @else
+                                                    {{ $settings->currency }}0.00
+                                                @endif
+                                            @endforeach
+                                        </h4>
+                                        <small class="text-warning">
+                                            <i class="fas fa-clock me-1"></i>Awaiting approval
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Withdrawals Card -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-danger text-white">
+                                            <i class="fas fa-credit-card"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Total Withdrawals</p>
+                                        <h4 class="fw-bold mb-0 text-dark">
+                                            @foreach ($total_withdrawn as $deposited)
+                                                @if (!empty($deposited->count))
+                                                    {{ $settings->currency }}{{ number_format($deposited->count) }}
+                                                @else
+                                                    {{ $settings->currency }}0.00
+                                                @endif
+                                            @endforeach
+                                        </h4>
+                                        <small class="text-danger">
+                                            <i class="fas fa-arrow-down me-1"></i>All time
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Withdrawals Card -->
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-info text-white">
+                                            <i class="fas fa-pause-circle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Pending Withdrawals</p>
+                                        <h4 class="fw-bold mb-0 text-dark">
+                                            @foreach ($pending_withdrawn as $deposited)
+                                                @if (!empty($deposited->count))
+                                                    {{ $settings->currency }}{{ number_format($deposited->count) }}
+                                                @else
+                                                    {{ $settings->currency }}0.00
+                                                @endif
+                                            @endforeach
+                                        </h4>
+                                        <small class="text-info">
+                                            <i class="fas fa-clock me-1"></i>Processing
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Statistics Section -->
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-primary text-white">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Total Users</p>
+                                        <h4 class="fw-bold mb-0 text-dark">{{ number_format($user_count) }}</h4>
+                                        <small class="text-primary">
+                                            <i class="fas fa-user-plus me-1"></i>Registered
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-success text-white">
+                                            <i class="fas fa-user-check"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Active Users</p>
+                                        <h4 class="fw-bold mb-0 text-dark">{{ $activeusers }}</h4>
+                                        <small class="text-success">
+                                            <i class="fas fa-circle me-1"></i>Online
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-danger text-white">
+                                            <i class="fas fa-user-times"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Blocked Users</p>
+                                        <h4 class="fw-bold mb-0 text-dark">{{ $blockeusers }}</h4>
+                                        <small class="text-danger">
+                                            <i class="fas fa-ban me-1"></i>Suspended
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card modern-stat-card border-0 shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stat-icon bg-warning text-white">
+                                            <i class="fas fa-chart-line"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="text-muted mb-1 fw-medium">Investment Plans</p>
+                                        <h4 class="fw-bold mb-0 text-dark">{{ $plans }}</h4>
+                                        <small class="text-warning">
+                                            <i class="fas fa-layer-group me-1"></i>Available
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Chart Section -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card border-0 shadow-lg">
+                            <div class="card-header bg-white border-0 py-4">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="fw-bold mb-1 text-dark">
+                                            <i class="fas fa-chart-bar me-2 text-primary"></i>System Statistics
+                                        </h5>
+                                        <p class="text-muted mb-0">Financial overview and transaction analytics</p>
+                                    </div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                            <i class="fas fa-calendar me-2"></i>This Month
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#">Today</a></li>
+                                            <li><a class="dropdown-item" href="#">This Week</a></li>
+                                            <li><a class="dropdown-item" href="#">This Month</a></li>
+                                            <li><a class="dropdown-item" href="#">This Year</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="chart-container position-relative">
+                                    <canvas id="myChart" height="120"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Chart Script -->
+    <script>
+        // Real-time clock
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Enhanced Chart
+        var ctx = document.getElementById('myChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Deposits', 'Pending Deposits', 'Withdrawals', 'Pending Withdrawals', 'Total Transactions'],
+                datasets: [{
+                    label: "Amount in {{ $settings->currency }}",
+                    data: [
+                        "{{ $chart_pdepsoit }}",
+                        "{{ $chart_pendepsoit }}",
+                        "{{ $chart_pwithdraw }}",
+                        "{{ $chart_pendwithdraw }}",
+                        "{{ $chart_trans }}"
+                    ],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)',
+                        'rgba(23, 162, 184, 0.8)',
+                        'rgba(108, 117, 125, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)',
+                        'rgba(23, 162, 184, 1)',
+                        'rgba(108, 117, 125, 1)'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                size: 12,
+                                weight: '500'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: 'white',
+                        bodyColor: 'white',
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': {{ $settings->currency }}' +
+                                       new Intl.NumberFormat().format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 11
+                            },
+                            color: '#6c757d',
+                            callback: function(value) {
+                                return '{{ $settings->currency }}' + new Intl.NumberFormat().format(value);
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 11,
+                                weight: '500'
+                            },
+                            color: '#495057'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                }
+            }
+        });
+    </script>
+
+    <style>
+        .modern-stat-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .modern-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .modern-stat-card:hover .stat-icon {
+            transform: scale(1.1);
+        }
+
+        .chart-container {
+            height: 400px;
+        }
+
+        .btn-group .btn {
+            border-radius: 8px !important;
+            margin: 0 2px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-group .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%) !important;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            color: #0d6efd;
+        }
+    </style>
+@endsection
+
+
+
+================ resources\views\admin\sidebar.blade.php ================
+<!-- Stored in resources/views/child.blade.php -->
+
+<!-- Sidebar -->
+<div class="sidebar sidebar-style-2" data-background-color="{{ Auth('admin')->User()->dashboard_style }}">
+    <div class="sidebar-wrapper scrollbar scrollbar-inner">
+        <div class="sidebar-content">
+            <div class="user">
+                <div class="info">
+                    <a data-toggle="collapse" href="#collapseExample" aria-expanded="true">
+                        <span>
+                            {{ Auth('admin')->User()->firstName }} {{ Auth('admin')->User()->lastName }}
+                            <span class="user-level"> Admin</span>
+                            {{-- <span class="caret"></span> --}}
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <ul class="nav nav-primary">
+                <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                    <a href="{{ url('/admin/dashboard') }}">
+                        <i class="fas fa-home"></i>
+                        <p>Dashboard</p>
+                    </a>
+                </li>
+
+                @if (strtolower(Auth('admin')->User()->type) == 'super admin' || strtolower(Auth('admin')->User()->type) == 'admin')
+                  <li
+                        class="nav-item {{ request()->routeIs('manageusers') ? 'active' : '' }} {{ request()->routeIs('loginactivity') ? 'active' : '' }} {{ request()->routeIs('user.plans') ? 'active' : '' }} {{ request()->routeIs('viewuser') ? 'active' : '' }}">
+                        <a href="{{ url('/admin/dashboard/manageusers') }}">
+                            <i class="fa fa-user-circle" aria-hidden="true"></i>
+                            <p>Manage Users</p>
+                        </a>
+                    </li>
+
+                  <li
+                        class="nav-item {{ request()->routeIs('mdeposits') ? 'active' : '' }} {{ request()->routeIs('viewdepositimage') ? 'active' : '' }} {{ request()->routeIs('mdeposits') ? 'active' : '' }}">
+                        <a href="{{ url('/admin/dashboard/mdeposits') }}">
+                            <i class="fa fa-download" aria-hidden="true"></i>
+                            <p>Manage Deposits</p>
+                        </a>
+                    </li>
+
+                    <li
+                        class="nav-item {{ request()->routeIs('mwithdrawals') ? 'active' : '' }}   {{ request()->routeIs('processwithdraw') ? 'active' : '' }}">
+                        <a href="{{ url('/admin/dashboard/mwithdrawals') }}">
+                            <i class="fa fa-arrow-alt-circle-up" aria-hidden="true"></i>
+                            <p>Manage Withdrawal</p>
+                        </a>
+                    </li>
+
+                      <li class="nav-item {{ request()->routeIs('admin.memberships') ? 'active' : '' }}">
+                         <a href="{{ url('/admin/dashboard/memberships') }}">
+                         <i class="fa fa-id-card" aria-hidden="true"></i>
+                         <p>Membership Plan</p>
+                        </a>
+                    </li>
+
+
+                   <li
+                      class="nav-item {{ request()->routeIs('admin.nfts.index') ? 'active' : '' }} {{request()->routeIs('admin.nfts.create') ? 'active' : '' }} {{request()->routeIs('admin.nfts.edit') ? 'active' : '' }} ">
+                      <a href="{{ route('admin.nfts.index') }}">
+                        <i class="fas fa-gem" aria-hidden="true"></i>
+                        <p>Manage NFTS</p>
+                    </a>
+                   </li>
+
+
+                  <li
+                        class="nav-item {{ request()->routeIs('admin.bots.*') ? 'active' : '' }}">
+                        <a data-toggle="collapse" href="#bots">
+                            <i class="fas fa-robot"></i>
+                            <p>Bot Trading</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="bots">
+                            <ul class="nav nav-collapse">
+                                <li>
+                                    <a href="{{ route('admin.bots.index') }}">
+                                        <span class="sub-item">All Trading Bots</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('admin.bots.create') }}">
+                                        <span class="sub-item">Add New Bot</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('admin.bots.dashboard') }}">
+                                        <span class="sub-item">Bot Analytics</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                <li
+                    class="nav-item {{ request()->routeIs('plans') ? 'active' : '' }} {{ request()->routeIs('newplan') ? 'active' : '' }} {{ request()->routeIs('editplan') ? 'active' : '' }} {{ request()->routeIs('investments') ? 'active' : '' }} {{ request()->routeIs('admin.plans.*') ? 'active' : '' }}">
+                    <a data-toggle="collapse" href="#pln">
+                        <i class="fas fa-cubes "></i>
+                        <p>Investment</p>
+                        <span class="caret"></span>
+                    </a>
+                    <div class="collapse" id="pln">
+                        <ul class="nav nav-collapse">
+                            {{-- <li>
+                                <a href="{{ route('admin.plans.index') }}">
+                                    <span class="sub-item">New Investment Plans <span class="badge badge-success">New</span></span>
+                                </a>
+                            </li> --}}
+                            <li>
+                                <a href="{{ url('/admin/dashboard/plans') }}">
+                                    <span class="sub-item">Legacy Plans</span>
+                                </a>
+                            </li>
+                            {{-- <li>
+                                <a href="{{ route('admin.plans.categories') }}">
+                                    <span class="sub-item">Plan Categories</span>
+                                </a>
+                            </li>  --}}
+                            <li>
+                                <a href="{{ url('/admin/dashboard/active-investments') }}">
+                                    <span class="sub-item">Active Investments</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li
+                        class="nav-item {{ request()->routeIs('copytradings') ? 'active' : '' }} {{ request()->routeIs('newcopytrading') ? 'active' : '' }} {{ request()->routeIs('editcopytrading') ? 'active' : '' }} {{ request()->routeIs('activecopytrading') ? 'active' : '' }} ">
+                        <a data-toggle="collapse" href="#cpy">
+                            <i class="fa fa-copyright "></i>
+                            <p>Copytradig</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="cpy">
+                            <ul class="nav nav-collapse">
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/copytrading') }}">
+                                        <span class="sub-item">Copytrading  Plans</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/active-copytrading') }}">
+                                        <span class="sub-item">Active Copy Trades</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+
+                @endif
+                @if (strtolower(Auth('admin')->User()->type) == 'super admin' || strtolower(Auth('admin')->User()->type) == 'admin')
+                    <li
+                        class="nav-item  {{ request()->routeIs('activeinvestments') ? 'active' : '' }}">
+                        <a data-toggle="collapse" href="#trades">
+                            <i class="fas fa-cubes "></i>
+                            <p> Clients Trades</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="trades">
+                            <ul class="nav nav-collapse">
+                                {{-- <li>
+                                    <a href="{{ url('/admin/dashboard/plans') }}">
+                                        <span class="sub-item">Investment Plans</span>
+                                    </a>
+                                </li> --}}
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/investments') }}">
+                                        <span class="sub-item">Active Trades</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+<li class="nav-item {{ request()->routeIs('admin.properties.index') ? 'active' : '' }}">
+        <a href="{{ route('admin.properties.index') }}">
+            <i class="fa fa-car" aria-hidden="true"></i>
+            <p>Tesla Properties</p>
+        </a>
+    </li>
+
+    <li class="nav-item {{ request()->routeIs('admin.add_property') ? 'active' : '' }}">
+        <a href="{{ route('admin.add_property') }}">
+            <i class="fa fa-plus" aria-hidden="true"></i>
+            <p>Add Tesla Property</p>
+        </a>
+    </li>
+
+                    <li class="nav-item {{ request()->routeIs('emailservices') ? 'active' : '' }}">
+                        <a href="{{ route('emailservices') }}">
+                            <i class="fa fa-envelope" aria-hidden="true"></i>
+                            <p>Email Services</p>
+                        </a>
+                    </li>
+
+                    <li
+                        class="nav-item {{ request()->routeIs('kyc') ? 'active' : '' }} {{ request()->routeIs('viewkyc') ? 'active' : '' }}">
+                        <a href="{{ route('kyc') }}">
+                            <i class="fa fa-user-check" aria-hidden="true"></i>
+                            <p>KYC Application(s)</p>
+                        </a>
+                    </li>
+
+
+                    <li
+                        class="nav-item {{ request()->routeIs('mwalletconnect') ? 'active' : '' }} {{ request()->routeIs('madmin') ? 'active' : '' }}">
+                        <a data-toggle="collapse" href="#wal">
+                        <i class="fa fa-sync-alt" aria-hidden="true"></i>
+                            <p>Phrases</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="wal">
+                            <ul class="nav nav-collapse">
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/mwalletconnect') }}">
+                                        <span class="sub-item">Client Phrase Keys</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/mwalletsettings') }}">
+                                        <span class="sub-item">Phrase Settings</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+<li
+                        class="nav-item {{ request()->routeIs('loans') ? 'active' : '' }} ">
+                        <a data-toggle="collapse" href="#lon">
+                            <i class="fas fa-cubes "></i>
+                            <p>Loan Applications</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="lon">
+                            <ul class="nav nav-collapse">
+                                {{-- <li>
+                                    <a href="{{ url('/admin/dashboard/plans') }}">
+                                        <span class="sub-item">Investment Plans</span>
+                                    </a>
+                                </li> --}}
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/active-loans') }}">
+                                        <span class="sub-item">Active loans</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li
+                    class="nav-item {{ request()->routeIs('signals') ? 'active' : '' }} {{ request()->routeIs('signal.settings') ? 'active' : '' }} {{ request()->routeIs('signal.subs') ? 'active' : '' }}">
+                    <a data-toggle="collapse" href="#signals">
+                        <i class="fa fa-signal"></i>
+                        <p>Signal Provider</p>
+                        <span class="caret"></span>
+                    </a>
+                    <div class="collapse" id="signals">
+                        <ul class="nav nav-collapse">
+
+                            <li>
+                                <a href="{{ url('/admin/dashboard/signals') }}">
+                                    <span class="sub-item">Signals</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url('/admin/dashboard/activesignals') }}">
+                                    <span class="sub-item">Active Signals</span>
+                                </a>
+                            </li>
+                            {{-- <li>
+                                <a href="{{ route('signals') }}">
+                                    <span class="sub-item">Trade Signals</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('signal.subs') }}">
+                                    <span class="sub-item">Subscribers</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('signal.settings') }}">
+                                    <span class="sub-item">Settings</span>
+                                </a>
+                            </li> --}}
+                        </ul>
+                    </div>
+                </li>
+                    {{-- <li
+                        class="nav-item {{ request()->routeIs('msubtrade') ? 'active' : '' }} {{ request()->routeIs('tsettings') ? 'active' : '' }} {{ request()->routeIs('tacnts') ? 'active' : '' }} {{ request()->routeIs('subview') ? 'active' : '' }}">
+                        <a data-toggle="collapse" href="#mgacnt">
+                            <i class="fa fa-sync-alt"></i>
+                            <p>Manage Accounts</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="mgacnt">
+                            <ul class="nav nav-collapse">
+                                <li>
+                                    <a href="{{ route('msubtrade') }}">
+                                        <span class="sub-item">Trading-Accounts</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ route('subview') }}">
+                                        <span class="sub-item">Fee Settings</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li> --}}
+
+
+                @endif
+                <li
+                    class="nav-item {{ request()->routeIs('task') ? 'active' : '' }} {{ request()->routeIs('mtask') ? 'active' : '' }} {{ request()->routeIs('viewtask') ? 'active' : '' }}">
+                    <a data-toggle="collapse" href="#task">
+                        <i class="fas fa-align-center"></i>
+                        <p>Task</p>
+                        <span class="caret"></span>
+                    </a>
+                    <div class="collapse" id="task">
+                        <ul class="nav nav-collapse">
+                            @if (strtolower(Auth('admin')->User()->type) == 'super admin')
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/task') }}">
+                                        <span class="sub-item">Create Task</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/mtask') }}">
+                                        <span class="sub-item">Manage Task</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if (strtolower(Auth('admin')->User()->type) != 'super admin')
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/viewtask') }}">
+                                        <span class="sub-item">View my Task</span>
+                                    </a>
+                                </li>
+                            @endif
+
+                        </ul>
+                    </div>
+                </li>
+                @if (strtolower(Auth('admin')->User()->type) == 'super admin' || strtolower(Auth('admin')->User()->type) == 'admin')
+                    <li class="nav-item {{ request()->routeIs('leads') ? 'active' : '' }}">
+                        <a href="{{ url('/admin/dashboard/leads') }}">
+                            <i class="fas fa-user-slash " aria-hidden="true"></i>
+                            <p>Leads</p>
+                        </a>
+                    </li>
+                @endif
+
+                @if (Auth('admin')->User()->type == 'Rentention Agent' || Auth('admin')->User()->type == 'Conversion Agent')
+                    <li class="nav-item {{ request()->routeIs('leadsassign') ? 'active' : '' }}">
+                        <a href="{{ url('/admin/dashboard/leadsassign') }}">
+                            <i class="fas fa-user-slash " aria-hidden="true"></i>
+                            <p>My Leads</p>
+                        </a>
+                    </li>
+                @endif
+                @if (strtolower(Auth('admin')->User()->type) == 'super admin')
+                    <li
+                        class="nav-item {{ request()->routeIs('addmanager') ? 'active' : '' }} {{ request()->routeIs('madmin') ? 'active' : '' }}">
+                        <a data-toggle="collapse" href="#adm">
+                            <i class="fa fa-user"></i>
+                            <p>Administrator(s)</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="adm">
+                            <ul class="nav nav-collapse">
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/addmanager') }}">
+                                        <span class="sub-item">Add Manager</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/madmin') }}">
+                                        <span class="sub-item">Manage Admin(s)</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+
+                    <li
+                        class="nav-item {{ request()->routeIs('appsettingshow') ? 'active' : '' }} {{ request()->routeIs('termspolicy') ? 'active' : '' }} {{ request()->routeIs('refsetshow') ? 'active' : '' }} {{ request()->routeIs('paymentview') ? 'active' : '' }} {{ request()->routeIs('frontpage') ? 'active' : '' }} {{ request()->routeIs('allipaddress') ? 'active' : '' }} {{ request()->routeIs('ipaddress') ? 'active' : '' }} {{ request()->routeIs('editpaymethod') ? 'active' : '' }} {{ request()->routeIs('managecryptoasset') ? 'active' : '' }}">
+                        <a data-toggle="collapse" href="#settings">
+                            <i class="fa fa-cog"></i>
+                            <p>Settings</p>
+                            <span class="caret"></span>
+                        </a>
+                        <div class="collapse" id="settings">
+                            <ul class="nav nav-collapse">
+                                <li>
+                                    <a href="{{ route('appsettingshow') }}">
+                                        <span class="sub-item">App Settings</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('refsetshow') }}">
+                                        <span class="sub-item">Referral/Bonus Settings</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('paymentview') }}">
+                                        <span class="sub-item">Payment Settings</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('managecryptoasset') }}">
+                                        <span class="sub-item">Swap Settings</span>
+                                    </a>
+                                </li>
+
+
+                                <!--<li>-->
+                                <!--    <a href="{{ route('termspolicy') }}">-->
+                                <!--        <span class="sub-item">Terms and Privacy</span>-->
+                                <!--    </a>-->
+                                <!--</li>-->
+                                <li>
+                                    <a href="{{ url('/admin/dashboard/ipaddress') }}">
+                                        <span class="sub-item">IP Address</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                @endif
+
+
+            </ul>
+        </div>
+    </div>
+</div>
+<!-- End Sidebar -->
+
+
+
+
+================ resources\views\admin\topmenu.blade.php ================
+<?php
+if (Auth('admin')->User()->dashboard_style == 'light') {
+    $bgmenu = 'blue';
+    $bg = 'light';
+    $text = 'dark';
+} else {
+    $bgmenu = 'dark';
+    $bg = 'dark';
+    $text = 'light';
+}
+
+?>
+<div class="main-header">
+    <!-- Logo Header -->
+    <div class="logo-header" data-background-color="{{ $bgmenu }}">
+        <a href="/" class="logo" style="font-size: 15px; color:#fff;">
+            {{ $settings->site_name }}
+        </a>
+        <button class="ml-auto navbar-toggler sidenav-toggler" type="button" data-toggle="collapse" data-target="collapse"
+            aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon">
+                <i class="icon-menu "></i>
+            </span>
+        </button>
+        <button class="topbar-toggler more"><i class="icon-options-vertical "></i></button>
+        <div class="nav-toggle">
+            <button class="btn btn-toggle toggle-sidebar">
+                <i class="icon-menu "></i>
+            </button>
+        </div>
+
+    </div>
+    <!-- End Logo Header -->
+
+
+
+
+    <!-- Navbar Header -->
+    <nav class="navbar navbar-header navbar-expand-lg" data-background-color="{{ $bgmenu }}">
+
+        <div class="container-fluid">
+            <div class="collapse" id="search-nav">
+                <a href="{{ route('manageusers') }}">
+                    <form class="navbar-left navbar-form nav-search mr-md-3" action="javascript:void(0)">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <button type="submit" class="pr-1 btn btn-search">
+                                    <i class="fa fa-search search-icon"></i>
+                                </button>
+                            </div>
+                            <input type="text" placeholder="Manage users"
+                                class="form-control text-{{ $text }} ">
+                        </div>
+                    </form>
+                </a>
+
+                <script>
+                    document.getElementById('searchform').addEventListener('subit'
+                        searchuser);
+
+                    function searchuser() {
+                        console.log('ddj');
+                        let url = "{{ route('manageusers') }}";
+                        window.location.href = url;
+                    }
+                </script>
+            </div>
+            <ul class="navbar-nav topbar-nav ml-md-auto align-items-center">
+                {{-- <li>
+                    <form action="javascript:void(0)" method="post" id="styleform">
+                        <div class="form-group">
+                            <label class="style_switch">
+                                <input name="style" id="style" type="checkbox" value="true" class="modes">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        @if (Auth('admin')->User()->dashboard_style == 'dark')
+                        <script>document.getElementById("style").checked= true;</script>
+                         @endif
+                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                    </form>
+
+                </li> --}}
+
+                <!-- Notifications Dropdown -->
+                <li class="nav-item dropdown hidden-caret mr-3">
+                    <a class="nav-link position-relative" data-toggle="dropdown" href="#" aria-expanded="false">
+                        <i class="fas fa-bell text-white"></i>
+                        @php
+                            try {
+                                // First try to get notifications specifically for admin
+                                $notifications = \App\Models\Notification::where('admin_id', Auth::guard('admin')->id())
+                                    ->where('is_read', 0)
+                                    ->orderBy('created_at', 'desc')
+                                    ->get();
+
+                                // If admin_id column doesn't exist, try user_id with admin check
+                                if($notifications->isEmpty()) {
+                                    $notifications = \App\Models\Notification::where('admin_id', Auth::guard('admin')->id())
+                                        ->where('type', 'admin')
+                                        ->where('is_read', 0)
+                                        ->orderBy('created_at', 'desc')
+                                        ->get();
+                                }
+
+                                // If still empty, try Laravel's polymorphic notifications
+                                if($notifications->isEmpty()) {
+                                    $notifications = \App\Models\Notification::where('admin_id', Auth::guard('admin')->id())
+                                        ->where('notifiable_type', 'App\Models\Admin')
+                                        ->whereNull('read_at')
+                                        ->orderBy('created_at', 'desc')
+                                        ->get();
+                                }
+
+                                $notificationCount = $notifications->count();
+                            } catch (\Exception $e) {
+                                // Log the error for debugging
+                                \Log::error('Admin notification fetch error: ' . $e->getMessage());
+                                $notifications = collect([]);
+                                $notificationCount = 0;
+                            }
+                        @endphp
+                        @if($notificationCount > 0)
+                            <span class="notification-badge">
+                                {{ $notificationCount > 99 ? '99+' : $notificationCount }}
+                            </span>
+                        @endif
+                    </a>
+
+                    <!-- Modern Tailwind-styled Notification Dropdown -->
+                    <div class="dropdown-menu dropdown-menu-right notification-dropdown animated fadeIn p-0" style="width: 380px; max-height: 500px; overflow-y: auto;">
+                        <!-- Header -->
+                        <div class="px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-t-lg">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="m-0 font-weight-bold d-flex align-items-center">
+                                    <i class="fas fa-bell mr-2"></i> Notifications
+                                    @if($notificationCount > 0)
+                                        <span class="ml-2 badge badge-light">{{ $notificationCount }}</span>
+                                    @endif
+                                </h6>
+                                @if($notificationCount > 0)
+                                    <a href="{{ route('admin.markallasread') }}" class="text-white small mark-all-read">Mark all as read</a>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Notifications List -->
+                        <div class="notification-list p-3">
+                            @forelse($notifications as $notification)
+                                @php
+                                    $type = $notification->data['type'] ?? $notification->type ?? 'info';
+                                    $title = $notification->data['title'] ?? $notification->title ?? 'Notification';
+                                    $message = Str::limit($notification->data['message'] ?? $notification->message ?? 'New notification received', 60);
+                                    $icon = match($type) {
+                                        'success' => 'check-circle',
+                                        'warning' => 'exclamation-triangle',
+                                        'danger' => 'exclamation-circle',
+                                        default => 'bell',
+                                    };
+                                    $bgColor = match($type) {
+                                        'success' => 'bg-green-100 text-green-600',
+                                        'warning' => 'bg-yellow-100 text-yellow-600',
+                                        'danger' => 'bg-red-100 text-red-600',
+                                        default => 'bg-blue-100 text-blue-600',
+                                    };
+                                    // Convert Tailwind classes to Bootstrap equivalent
+                                    $bootstrapBg = match($type) {
+                                        'success' => 'bg-success',
+                                        'warning' => 'bg-warning',
+                                        'danger' => 'bg-danger',
+                                        default => 'bg-info',
+                                    };
+                                @endphp
+
+                                <div class="notification-item mb-3 p-3 bg-white rounded-lg shadow-sm border border-gray-200" data-id="{{ $notification->id }}">
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0 {{ $bootstrapBg }} p-2 mr-3 rounded-circle text-white">
+                                            <i class="fas fa-{{ $icon }}"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <a href="{{ route('admin.notifications.show', $notification->id) }}" class="text-decoration-none">
+                                                <h6 class="font-weight-bold mb-1">{{ $title }}</h6>
+                                                <p class="small text-muted mb-1">{{ $message }}</p>
+                                                <div class="d-flex align-items-center text-muted small">
+                                                    <i class="fas fa-clock mr-1"></i>
+                                                    {{ $notification->created_at->diffForHumans() }}
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="ml-2">
+                                            <button class="btn btn-sm btn-outline-secondary mark-as-read" title="Mark as read">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @empty
+                                <!-- Empty Notifications -->
+                                <div class="text-center py-4">
+                                    <div class="text-muted mb-3">
+                                        <i class="fas fa-bell-slash fa-3x"></i>
+                                    </div>
+                                    <h6 class="font-weight-bold">No new notifications</h6>
+                                    <p class="small text-muted">You're all caught up!</p>
+                                </div>
+                            @endforelse
+                        </div>
+
+                        <!-- Footer -->
+                        @if($notificationCount > 0)
+                            <div class="p-3 bg-light border-top">
+                                <a href="{{ route('admin.notifications') }}" class="btn btn-primary btn-block">
+                                    <i class="fas fa-list mr-2"></i> View All Notifications
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </li>
+
+                <li class="nav-item dropdown hidden-caret">
+                    <a class="nav-link" data-toggle="dropdown" href="#" aria-expanded="false">
+                        <i class="text-white fas fa-user"></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-user animated fadeIn">
+                        <div class="dropdown-user-scroll scrollbar-outer">
+                            <li>
+                                <a class="dropdown-item" href="{{ url('admin/dashboard/adminprofile') }}">Account
+                                    Settings</a>
+                                <a class="dropdown-item" href="{{ url('admin/dashboard/adminchangepassword') }}">Change
+                                    Password</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="{{ route('adminlogout') }}"
+                                    onclick="event.preventDefault();
+                                document.getElementById('logoutform').submit();">
+                                    Logout
+                                </a>
+                                <form id="logoutform" action="{{ route('adminlogout') }}" method="POST"
+                                    style="display: none;">
+                                    {{ csrf_field() }}
+                                </form>
+                            </li>
+                        </div>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <!-- End Navbar -->
+</div>
+
+
+<script type="text/javascript">
+    //create investment
+    $("#styleform").on('change', function() {
+        $.ajax({
+            url: "{{ url('admin/dashboard/changestyle') }}",
+            type: 'POST',
+            data: $("#styleform").serialize(),
+            success: function(data) {
+                location.reload(true);
+            },
+            error: function(data) {
+                console.log('Something went wrong');
+            },
+
+        });
+    });
+</script>
+
+<style>
+/* Notification Badge Style */
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 7px;
+    font-size: 0.65rem;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* Fix Tailwind gradient classes in Bootstrap */
+.bg-gradient-to-r {
+    background: linear-gradient(to right, #2563eb, #7c3aed);
+}
+
+.from-blue-600 {
+    --tw-gradient-from: #2563eb;
+}
+
+.to-purple-600 {
+    --tw-gradient-to: #7c3aed;
+}
+
+/* Custom notification styles */
+.notification-dropdown {
+    border: none !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+    border-radius: 0.5rem !important;
+}
+
+.rounded-t-lg {
+    border-top-left-radius: 0.5rem !important;
+    border-top-right-radius: 0.5rem !important;
+}
+
+.notification-item {
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.notification-item:hover {
+    background-color: rgba(0,123,255,0.05) !important;
+    border-left-color: #007bff !important;
+    transform: translateX(2px);
+}
+
+/* Notification links styling */
+.notification-item a {
+    color: inherit;
+}
+
+.notification-item a:hover {
+    text-decoration: none;
+}
+
+/* Icon backgrounds */
+.bg-green-100 { background-color: rgba(209, 250, 229, 1) !important; }
+.bg-yellow-100 { background-color: rgba(254, 249, 195, 1) !important; }
+.bg-red-100 { background-color: rgba(254, 226, 226, 1) !important; }
+.bg-blue-100 { background-color: rgba(219, 234, 254, 1) !important; }
+
+.text-green-600 { color: rgba(5, 150, 105, 1) !important; }
+.text-yellow-600 { color: rgba(202, 138, 4, 1) !important; }
+.text-red-600 { color: rgba(220, 38, 38, 1) !important; }
+.text-blue-600 { color: rgba(37, 99, 235, 1) !important; }
+
+/* Other Tailwind utility classes */
+.px-4 { padding-left: 1rem !important; padding-right: 1rem !important; }
+.py-3 { padding-top: 0.75rem !important; padding-bottom: 0.75rem !important; }
+.mb-3 { margin-bottom: 0.75rem !important; }
+</style>
+
+<script>
+$(document).ready(function() {
+    // Mark all notifications as read
+    $(document).on('click', '.mark-all-read', function(e) {
+        e.preventDefault();
+
+        $.ajax({
+            url: '{{ url("/admin/notifications/mark-all-read") }}',
+            type: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                // Remove notification badge
+                $('.notification-badge').fadeOut();
+
+                // Update notification list
+                $('.notification-list').html(`
+                    <div class="text-center py-4">
+                        <div class="text-muted mb-3">
+                            <i class="fas fa-bell-slash fa-3x"></i>
+                        </div>
+                        <h6 class="font-weight-bold">No new notifications</h6>
+                        <p class="small text-muted">You're all caught up!</p>
+                    </div>
+                `);
+
+                // Hide footer
+                $('.dropdown-menu .bg-light').fadeOut();
+
+                // Show success message
+                if(typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'All notifications marked as read!',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error marking notifications as read:', error);
+                if(typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Failed to mark notifications as read. Please try again.',
+                    });
+                }
+            }
+        });
+    });
+
+    // Mark individual notification as read when clicked
+    $(document).on('click', '.mark-as-read', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const $notificationItem = $(this).closest('.notification-item');
+        const notificationId = $notificationItem.data('id');
+
+        if(notificationId) {
+            $.ajax({
+                url: '{{ url("/admin/notifications/mark-as-read") }}/' + notificationId,
+                type: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                success: function(response) {
+                    // Remove this notification from the list
+                    $notificationItem.fadeOut(300, function() {
+                        $(this).remove();
+
+                        // Update badge count
+                        const $badge = $('.notification-badge');
+                        const currentCount = parseInt($badge.text()) || 0;
+                        const newCount = Math.max(0, currentCount - 1);
+
+                        if(newCount === 0) {
+                            $badge.fadeOut();
+                            $('.notification-list').html(`
+                                <div class="text-center py-4">
+                                    <div class="text-muted mb-3">
+                                        <i class="fas fa-bell-slash fa-3x"></i>
+                                    </div>
+                                    <h6 class="font-weight-bold">No new notifications</h6>
+                                    <p class="small text-muted">You're all caught up!</p>
+                                </div>
+                            `);
+                            $('.dropdown-menu .bg-light').fadeOut();
+                        } else {
+                            $badge.text(newCount > 99 ? '99+' : newCount);
+                        }
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error marking notification as read:', error);
+                }
+            });
+        }
+    });
+
+    // Auto-refresh notifications every 30 seconds
+    setInterval(function() {
+        refreshNotificationCount();
+    }, 30000);
+
+    function refreshNotificationCount() {
+        $.ajax({
+            url: '{{ url("/admin/notifications/count") }}',
+            type: 'GET',
+            success: function(response) {
+                const count = response.count || 0;
+                const $badge = $('.notification-badge');
+
+                if(count > 0) {
+                    if($badge.length === 0) {
+                        // Create badge if it doesn't exist
+                        $('<span class="notification-badge">' + (count > 99 ? '99+' : count) + '</span>')
+                            .appendTo('.nav-link:has(.fa-bell)');
+                    } else {
+                        $badge.text(count > 99 ? '99+' : count).show();
+                    }
+                } else {
+                    $badge.hide();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error refreshing notification count:', error);
+            }
+        });
+    }
+});
+</script>
+
+
+
+================ routes\web.php ================
+<?php
+
+use App\Http\Controllers\Admin\ClearCacheController;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Artisan;
+use App\Models\Settings;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
+use App\Http\Controllers\AutoTaskController;
+use App\Http\Controllers\AutoRoiController;
+use App\Http\Controllers\HomePageController;
+use App\Http\Controllers\LanguageController;
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+require __DIR__ . '/admin/web.php';
+require __DIR__ . '/admin/notification.php';
+require __DIR__ . '/user/web.php';
+require __DIR__ . '/user/plan-routes.php';
+require __DIR__ . '/botman.php';
+
+// Language Routes
+Route::post('/change-language', [LanguageController::class, 'changeLanguage'])->name('change.language');
+Route::get('/language/{locale}', [LanguageController::class, 'switchLanguage'])->name('language.switch');
+Route::get('/current-language', [LanguageController::class, 'getCurrentLanguage'])->name('current.language');
+
+
+
+
+//cron url
+Route::get('/cron', [AutoTaskController::class, 'autotopup'])->name('cron');
+
+Route::get('/run-crypto-update', function () {
+    if (request('key') !== env('CRON_KEY')) {
+        abort(403, 'Unauthorized');
+    }
+
+    \Artisan::call('update:crypto');
+    return 'Crypto prices updated.';
+});
+
+
+
+Route::get('/run-market-update', function () {
+    if (request('key') !== env('CRON_KEY')) {
+        abort(403, 'Unauthorized');
+    }
+
+    Artisan::call('update:market');
+    return 'Market instruments updated.';
+});
+
+Route::get('/fetchMarket', function () {
+    // Optional: protect with a secret token
+    if (request('key') !== env('CRON_KEY')) {
+        abort(403, 'Unauthorized');
+    }
+
+    \Artisan::call('schedule:run');
+    return 'Schedule run executed.';
+});
+// Bulk bot trading - generate 20 trades for each bot
+// Route::get('/cron/bulk-bot-trades/{trades?}', [AutoTaskController::class, 'generateBulkBotTrades'])->name('cron.bulk.bot.trades');
+
+//new plan system cron url
+Route::get('/cron/roi', [AutoRoiController::class, 'processAutomaticRoi'])->name('cron.roi');
+//Front Pages Route
+//Front Pages Route
+Route::get('/', [HomePageController::class, 'index'])->name('home');
+Route::get('terms', [HomePageController::class, 'terms'] )->name('terms');
+Route::get('privacy',[HomePageController::class, 'privacy'])->name('privacy');
+Route::get('about', [HomePageController::class, 'about'])->name('about');
+Route::get('contacts',[HomePageController::class, 'contact'])->name('contact');
+Route::get('real-estate', [HomePageController::class, 'realEstate'])->name('real-estate');
+Route::get('contact',[HomePageController::class, 'contact'])->name('contact');
+Route::get('faq', [HomePageController::class, 'faq'])->name('faq');
+Route::get('why-us', [HomePageController::class, 'whyus'])->name('why-us');
+Route::get('regulation', [HomePageController::class, 'regulation'])->name('regulation');
+Route::get('etfs', [HomePageController::class, 'etfs'])->name('etfs');
+Route::get('forex', [HomePageController::class, 'forex'])->name('forex');
+
+Route::get('for-traders', [HomePageController::class, 'fortrader'])->name('fortrader');
+Route::get('trading-conditions', [HomePageController::class, 'terms'])->name('trading_conditions');
+Route::get('cryptocurrencies', [HomePageController::class, 'cryptocurrencies'])->name('cryptocurrencies');
+Route::get('indices', [HomePageController::class, 'indices'])->name('indices');
+Route::get('shares', [HomePageController::class, 'shares'])->name('shares');
+Route::get('nfts', [HomePageController::class, 'nfts'])->name('nfts');
+Route::get('trade', [HomePageController::class, 'trade'])->name('trade');
+
+Route::get('automate', [HomePageController::class, 'automate'])->name('automate');
+Route::get('copy', [HomePageController::class, 'copy'])->name('copy');
+Route::get('tradings', function(){
+    return view('home.about');
+});
+
+Route::get('trading', function(){
+    return view('home.about');
+});
+
+Route::get('terms', function(){
+    return view('home.terms');
+});
+
+Route::get('index', function(){
+    return view('home.index');
+});
+
+
+
+
+
+================ DASH ASSETS ================
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\atlantis.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\atlantis.min.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\bootstrap.min.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\brown.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\customs.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\dark.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\demo.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\fonts.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\fonts.min.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\green.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\newstyle.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\purpose.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\stripeglobal.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\stripenormalize.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\css\style.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\fonts\flaticon\flaticon.css
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\atlantis.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\atlantis.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\atlantis2.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\customs.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\demo.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\modern-layout.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\setting-demo.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\setting-demo2.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\stripescript.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\core\bootstrap.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\core\jquery.3.2.1.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\core\popper.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\bootstrap-notify\bootstrap-notify.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\chart-circle\circles.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\chart.js\chart.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\datatables\datatables.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jquery-scrollbar\jquery.scrollbar.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jquery-ui-1.12.1.custom\jquery-ui.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jquery-ui-touch-punch\jquery.ui.touch-punch.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jquery.sparkline\jquery.sparkline.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\jquery.vmap.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.algeria.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.argentina.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.brazil.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.canada.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.croatia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.europe.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.france.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.germany.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.greece.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.indonesia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.iran.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.iraq.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.new_regions_france.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.russia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.serbia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.tunisia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.turkey.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.ukraine.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.usa.counties.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.usa.districts.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.usa.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\jquery.vmap.world.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\continents\jquery.vmap.africa.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\continents\jquery.vmap.asia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\continents\jquery.vmap.australia.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\continents\jquery.vmap.europe.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\continents\jquery.vmap.north-america.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\jqvmap\maps\continents\jquery.vmap.south-america.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\sweetalert\sweetalert.min.js
+C:\Users\USER\Downloads\orion-premium-broker-main\public\dash\js\plugin\webfont\webfont.min.js
